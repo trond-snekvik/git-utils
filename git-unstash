@@ -1,0 +1,17 @@
+# !/bin/bash
+# Pick git stash to pop with fuzzy matching
+COUNT=10
+FORMAT_STRING='format:%gd %<(100,trunc)%s %C(cyan)%C(dim)%cr%Creset'
+
+# switch right away on -:
+if [ "$1" = "-" ]; then
+	git stash pop
+	exit
+fi
+
+
+stash=$(git stash list --color --pretty="$FORMAT_STRING" | fzf --height=$COUNT --ansi -1 -n 1 --reverse --with-nth 2.. --info=hidden --prompt="> " --query="$1" --no-hscroll | cut -d' ' -f 1)
+
+if [ "$stash" ] ; then
+	git stash pop "$stash"
+fi

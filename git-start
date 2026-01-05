@@ -1,0 +1,4 @@
+# !/bin/bash
+# checkout a new branch from main
+BASE_BRANCH=${BASE_BRANCH:=main}
+git checkout -b $1 origin/$BASE_BRANCH --no-track

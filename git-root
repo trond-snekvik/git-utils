@@ -1,0 +1,17 @@
+#!/bin/bash
+# cd to the root of the current git repository
+
+# Start with the current directory
+current_dir=$(pwd)
+
+# Loop to go up the directories
+while [[ ! -d "$current_dir/.git" && "$current_dir" != "/" ]]; do
+  current_dir=$(dirname "$current_dir")
+done
+
+# Check if we found a .git folder
+if [[ -d "$current_dir/.git" ]]; then
+  cd "$current_dir"
+else
+  echo "Not in a git repo"
+fi

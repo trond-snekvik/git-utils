@@ -1,0 +1,5 @@
+# !/bin/bash
+# Autosquash all commits on this branch, applying fixups.
+BASE_BRANCH=${BASE_BRANCH:=main}
+
+git -c sequence.editor=: rebase --interactive --committer-date-is-author-date --autosquash $BASE_BRANCH

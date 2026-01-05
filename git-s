@@ -1,0 +1,22 @@
+# !/bin/bash
+# Switch branches by fuzzy matching
+COUNT=10
+FORMAT_STRING='%(align:50)%(refname:short)%(end) %(HEAD) %(color:cyan)%(align:12)%(authordate:relative)%(end)%(color:dim)%(color:white) %(align:28)%(authordate:local)%(color:cyan)%(end) %(align:80)%(subject)%(end)'
+
+# switch right away on -:
+if [ "$1" = "-" ] ; then
+	git checkout -
+	exit
+fi
+
+# switch right away on exact match:
+if [ "$1" ] && [ $(git branch --list --format "%(refname:short)" | grep "^$1$") ] ; then
+	git checkout $1
+	exit
+fi
+
+branch=$(git branch -l --color --format "$FORMAT_STRING" | fzf --height=$COUNT --ansi -1 -n 1 --reverse --info=hidden --prompt="> " --query="$1" --no-hscroll | cut -d' ' -f 1)
+
+if [ "$branch" ] ; then
+	git checkout $branch
+fi

@@ -1,0 +1,13 @@
+# !/bin/bash
+# Run git show on the selected commit on this branch
+
+BASE_BRANCH=${BASE_BRANCH:=main}
+COMMITS=$(git log $BASE_BRANCH..HEAD --oneline --color)
+COUNT=$(echo "$COMMITS\n" | wc -l)
+COMMIT=$(echo "$COMMITS" | tac | fzf --height=$COUNT -q "$1" --reverse --ansi -n 2..1000 -1 --info=hidden --prompt="> commit: " | cut -d ' ' -f 1)
+if [ -z "$COMMIT" ]; then
+    exit 1
+fi
+
+git show $COMMIT
+

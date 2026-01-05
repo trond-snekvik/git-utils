@@ -1,0 +1,13 @@
+# !/bin/bash
+# select a commit on this branch, then create a fixup commit for it.
+
+BASE_BRANCH=${BASE_BRANCH:=main}
+COMMITS=$(git log $BASE_BRANCH..HEAD --oneline --color)
+COUNT=$(echo "$COMMITS\n" | wc -l)
+COMMIT=$(echo "$COMMITS" | fzf --height=$COUNT --ansi -n 2..1000 -1 --info=hidden --prompt="> commit: " | cut -d ' ' -f 1)
+if [ -z "$COMMIT" ]; then
+    exit 1
+fi
+
+git commit --fixup $COMMIT
+

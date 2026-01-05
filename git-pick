@@ -1,0 +1,25 @@
+# !/bin/bash
+# Cherry-pick a commit from a branch:
+# Does a fuzzy match on branches, similar to "git s", then lets the user pick a commit on that branch to cherry pick into the current branch.
+
+BASE_BRANCH=${BASE_BRANCH:=main}
+BRANCH=$1
+if [ -z "$BRANCH" ]; then
+	BRANCHES=$(git branch -l --color --format "%(align:80,50)%(color: bold)%(refname:lstrip=2)%(end)%(color:no-bold dim)%(authordate)")
+	BRANCH=$(echo "$BRANCHES" | fzf --ansi --reverse --height=10 --info=hidden --prompt="> branch: " | cut -d ' ' -f 1)
+
+	if [ -z "$BRANCH" ]; then
+	    exit 1
+	fi
+fi
+echo "Picking from $BRANCH"
+
+COMMITS=$(git log $BASE_BRANCH..$BRANCH --oneline --color)
+COUNT=$(echo "$COMMITS\n" | wc -l)
+COMMIT=$(echo "$COMMITS"  | fzf --height=$COUNT --ansi -n 2..1000 -1 --reverse --info=hidden --prompt="> commit: " | cut -d ' ' -f 1)
+
+if [ -z "$COMMIT" ]; then
+    exit 1
+fi
+
+git cherry-pick $COMMIT --no-edit

@@ -1,0 +1,3 @@
+#!/bin/bash
+# Start a new fix branch
+git start "fix/$1"
